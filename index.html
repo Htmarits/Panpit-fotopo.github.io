@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panpit-fotopo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000;
+            --card-bg: rgba(22, 22, 22, 0.7);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-color: #f0f0f0;
+            --sub-text-color: #a0a0a0;
+            --accent-color: #00aaff;
+            --accent-color-download: #00c74f;
+            --accent-color-support: #f39c12;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .aurora-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .aurora {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+        }
+
+        .aurora-1 {
+            width: 50vmax; height: 50vmax;
+            background-color: #00aaff;
+            top: -25vmax; left: -25vmax;
+            animation: move1 20s infinite alternate ease-in-out,
+                       breath 7s infinite alternate ease-in-out;
+        }
+        .aurora-2 {
+            width: 40vmax; height: 40vmax;
+            background-color: #ff6ac1;
+            bottom: -20vmax; right: -20vmax;
+            animation: move2 25s infinite alternate ease-in-out,
+                       breath 8s infinite alternate ease-in-out;
+        }
+        .aurora-3 {
+            width: 45vmax; height: 45vmax;
+            background-color: #00ff41;
+            bottom: 10vmax; left: 20vmax;
+            animation: move3 22s infinite alternate ease-in-out,
+                       breath 9s infinite alternate ease-in-out;
+        }
+
+        @keyframes move1 { to { transform: translate(100%, 50%) rotate(180deg); } }
+        @keyframes move2 { to { transform: translate(-80%, -40%) rotate(-180deg); } }
+        @keyframes move3 { to { transform: translate(50%, -100%) rotate(90deg); } }
+
+        @keyframes breath {
+            from { opacity: 0.2; }
+            to { opacity: 0.4; }
+        }
+
+        .perspective-wrapper {
+            perspective: 1500px;
+        }
+
+        #bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 1rem;
+            width: 100%;
+            max-width: 900px;
+            transform-style: preserve-3d;
+            transition: transform 0.2s linear;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: relative;
+            opacity: 0;
+            transform: scale(0.95) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), 
+                        opacity 0.5s ease-out, 
+                        box-shadow 0.4s ease-out,
+                        border-color 0.4s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 12px;
+            background: radial-gradient(300px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.15), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s ease-out;
+            z-index: 1;
+        }
+
+        #bento-grid:hover .card::before {
+            opacity: 1;
+        }
+
+        .card > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-1 { grid-column: span 2; grid-row: span 2; }
+        .card-2 { grid-column: span 2; }
+        .card-3 { grid-column: span 2; }
+        .card-4, .card-5 { grid-column: span 1; }
+        .card-6 { grid-column: span 2; }
+        .card-7 { grid-column: span 4; }
+
+        .card h1, .card h3 { margin: 0; }
+        .card h1 { font-size: 2em; }
+        .card p { margin: 0.5rem 0 0; color: var(--sub-text-color); line-height: 1.6; font-size: 0.95em; }
+        
+        .bot-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            border: 2px solid var(--card-border);
+        }
+
+        .cta-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--accent-color);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+        .cta-button:hover {
+            background-color: #0088cc;
+        }
+        .cta-button svg {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .download-button {
+            background-color: var(--accent-color-download);
+        }
+        .download-button:hover {
+            background-color: #00a341;
+        }
+
+        .github-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .github-card svg {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 0.5rem;
+        }
+        .github-card a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .github-card a:hover {
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 800px) {
+            #bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .card-4, .card-5, .card-6, .card-7 { grid-column: span 2; }
+        }
+        @media (max-width: 500px) {
+            #bento-grid { grid-template-columns: 1fr; }
+            .card { grid-column: span 1 !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="aurora-background">
+        <div class="aurora aurora-1"></div>
+        <div class="aurora aurora-2"></div>
+        <div class="aurora aurora-3"></div>
+    </div>
+
+    <div class="perspective-wrapper">
+        <div id="bento-grid">
+            <div class="card card-1">
+                <img src="https://via.placeholder.com/80" alt="Логотип программы" class="bot-avatar">
+                <h1>Panpit-fotopo</h1>
+                <p>Прогграма сделана на пайтон и поможет выстоновить твой комп если сламается.</p>
+            </div>
+            <div class="card card-2">
+                <h3>Функция №1</h3>
+                <p>Если сеть не подключается тогда скачай программу и всё ок.</p>
+            </div>
+            <div class="card card-3">
+                <h3>Функция №2</h3>
+                <p>Программа в 2.0.0 добавила новый пип и программа выглидит красиво ещё программа добавили .exe чтобы не обезательно скачивать python а ещё новые вкладки.</p>
+            </div>
+            <div class="card card-4">
+                <h3>Функция №3</h3>
+                <p>Прогграма Работает на Windows 8.1 , 10 , 11.</p>
+            </div>
+            <div class="card card-5">
+                <h3>Кроссплатформенность</h3>
+                <p>Работает на Windows.</p>
+            </div>
+            <div class="card card-6 github-card">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.91 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                <h3>Open Source</h3>
+                <p><a href="https://github.com/Htmarits/Panpit-fotopo" target="_blank">Посмотреть код на GitHub</a></p>
+            </div>
+            <div class="card card-7">
+                 <a href="https://github.com/Htmarits/Panpit-fotopo/releases/download/dell500/Panpit.fotopo.2.0.zip" class="cta-button download-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                    <span>Скачать для Windows</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const grid = document.getElementById("bento-grid");
+            const cards = Array.from(grid.getElementsByClassName("card"));
+
+            let mouse = { x: 0, y: 0 };
+            let isTicking = false;
+
+            // --- Parallax и Spotlight эффекты ---
+            const updateEffects = () => {
+                const { clientX, clientY } = mouse;
+
+                // 3D Parallax для всей сетки
+                const x = (clientX / window.innerWidth - 0.5) * 2; // от -1 до 1
+                const y = (clientY / window.innerHeight - 0.5) * 2; // от -1 до 1
+                grid.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+
+                // Spotlight для каждой карточки
+                const gridRect = grid.getBoundingClientRect();
+                const mouseXOnGrid = clientX - gridRect.left;
+                const mouseYOnGrid = clientY - gridRect.top;
+
+                for(const card of cards) {
+                    const cardRect = card.getBoundingClientRect();
+                    const cardX = mouseXOnGrid - (cardRect.left - gridRect.left);
+                    const cardY = mouseYOnGrid - (cardRect.top - gridRect.top);
+                    
+                    card.style.setProperty("--mouse-x", `${cardX}px`);
+                    card.style.setProperty("--mouse-y", `${cardY}px`);
+                }
+                isTicking = false;
+            };
+
+            document.body.addEventListener("mousemove", e => {
+                mouse.clientX = e.clientX;
+                mouse.clientY = e.clientY;
+                if (!isTicking) {
+                    isTicking = true;
+                    window.requestAnimationFrame(updateEffects);
+                }
+            });
+
+            document.body.addEventListener("mouseleave", () => {
+                // Плавный сброс трансформации
+                grid.style.transition = 'transform 0.5s ease-out';
+                grid.style.transform = 'rotateY(0deg) rotateX(0deg)';
+            });
+
+            grid.addEventListener('mouseenter', () => {
+                // Возвращаем быструю реакцию на движение мыши
+                grid.style.transition = 'transform 0.2s linear';
+            });
+
+            // --- Анимация появления карточек ---
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add("visible");
+                }, 200 + index * 100);
+            });
+        })();
+    </script>
+</body>
+</html>
